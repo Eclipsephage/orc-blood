@@ -33,15 +33,16 @@ cd my-game
 3. `engine/docs/first-page.md`: up is +y, ahead is -z, metres.
 4. `orc help play`: how a play is written.
 5. `engine/docs/blood.md`: the language. **Blood is neither Rust nor TypeScript**, and guessing costs more than reading. `orc blood guide list`, `orc blood map --sig 'kit.*'` and `orc blood show NAME` answer the rest.
+6. `engine/docs/looks.md`, once the game plays. Limestone, leaves, low mist and `p.vivid` come only when the game asks for them.
 
-You write in `game/`, `assets/` and `plays/`. Leave `engine/` and `game/web.blood` alone.
+You write in `game/`, `assets/`, `plays/` and, if you make models, `art/`. Leave `engine/` and `game/web.blood` alone.
 
 A starter is a whole game with its models and its plays. For another game, let go of what isn't yours: `AGENTS.md` says how, under "Make the starter your own".
 
 ## The commands
 | `orc` | What it is for |
 |---|---|
-| `doctor` | What is missing on this computer; `--install` brings it |
+| `doctor` | What is missing on this computer; `--install` brings it; `--clean` clears old builds |
 | `new` | Begins a game from a starter |
 | `check` | Types, files, shaders, sounds, unit tests and all kept plays. `--quick` only looks at types and rules, in seconds |
 | `see` | Pictures, a strip of pictures or a film, without a window |
@@ -67,7 +68,7 @@ Each takes `--json`, and `orc help COMMAND` says more. Exit code 0 is pass, 1 is
 Two rules that are easily broken: no clock and no chance without the seed, for the same input must give the same game; and drawing never changes the game.
 
 ## A newer engine for a game that is there
-Only when somebody wants it, and with the game's state in Git. `git -C orc-blood pull` brings the engine, `orc upgrade` in the game's folder shows what would change and what the game has to change, `orc upgrade --yes` does it, checks, and goes back by itself when that fails.
+Only when somebody wants it, and with the game's state in Git. This checkout is a fork: `node tools/sync-upstream.mjs` in the engine folder brings in upstream, then `git push` if you want that on the fork. `orc upgrade` in the game's folder shows what would change and what the game has to change, `orc upgrade --yes` does it, checks, and goes back by itself when that fails. A game stays on the engine in its own `engine/` folder until then.
 
 ## Before you say that it is done
 - `orc check` passes. Read what it says it did **not** check, and pass that on, above all when the game's unit tests could not run because this computer has no clang.

@@ -6,6 +6,10 @@ The version number in `cli/package.json` stays the one upstream last released. `
 
 Your own changes belong in this file. Leave `CHANGELOG.md` for what upstream releases.
 
+## Changes in this fork
+
+- Agent notes in `AGENTS.md` and `skills/orc-blood/SKILL.md` now cover the 0.1.1 looks guide, the build cache, and updating a game from this fork. `tools/sync-upstream.mjs` merges `upstream/main` and does not push.
+
 ## Make a change
 
 1. Work on a feature branch and merge it into `main`.

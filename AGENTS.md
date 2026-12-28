@@ -24,12 +24,13 @@ node cli/orc.mjs new ../my-game --from space    # or arena
 | `cli/CONTRACT.md` | What a game exports. Page, tools and kit all keep to it |
 | `starters/` | Whole small games that `orc new` copies. `starters/art/` makes their models; its `sculpt.mjs` goes into every new game as `engine/art/` |
 | `docs/` | [first-page.md](docs/first-page.md): up, ahead, units, depth. [blood.md](docs/blood.md): the language. [looks.md](docs/looks.md): how a game comes to look finished. `AGENTS.template.md`: the rules each new game gets |
-| `tools/` | The guard, what brings and checks the copies, and what makes a version |
+| `tools/` | The guard, what brings and checks the copies, what makes a version, and what merges upstream into this fork |
 | `CHANGELOG.md` | What changed in each version, and what a game has to change for it |
+| `FORK.md` | How this fork is changed, kept in step with upstream, and brought into a game |
 | `skills/orc-blood/`, `llms.txt` | How an agent from outside finds its way to a game. `CLAUDE.md` and `GEMINI.md` only lead here |
 
 ## Once per checkout
-1. `node cli/orc.mjs doctor --install`. Never call the compiler `blood` directly: `orc` and the scripts here set the way round its known mistakes and let two runs wait for each other.
+1. `node cli/orc.mjs doctor --install`. Never call the compiler `blood` directly: `orc` and the scripts here set the way round its known mistakes and let two runs wait for each other. The tools lie in `~/.local/share/orc-blood`, on Windows in `%LOCALAPPDATA%\orc-blood`. `orc doctor --clean` clears old builds; the cache stays below 5 GB unless `ORC_CACHE_GB` says otherwise.
 2. `git config core.hooksPath .githooks`
 3. Commit with GitHub's hidden address: `git config user.email NUMBER+NAME@users.noreply.github.com`
 4. Write `~/.config/orc-blood/private-words.txt`, one word or phrase a line: names and projects of yours that must never get into a commit. The hooks stop without at least one.
@@ -46,7 +47,8 @@ Run what belongs to what you changed, and add a test for each fault you mend.
 | `docs/blood.md` | `node docs/check-snippets.mjs` |
 | `tools/guard.mjs` | `node tools/guard-test.mjs` |
 | `tools/release.mjs` | `node tools/release-test.mjs` |
-| What every game holds: the kit, the packages, `orc upgrade` | `node tools/try-upgrade.mjs v0.1.0`, with the last version's tag: its games have to get here |
+| `tools/sync-upstream.mjs` | `node tools/sync-upstream.mjs` on a clean `main`: it should say that `main` is already up to date, or merge |
+| What every game holds: the kit, the packages, `orc upgrade` | `node tools/try-upgrade.mjs v0.1.1`, with the last version's tag: its games have to get here |
 
 Tests draw in software. They say nothing about speed, and a green test says nothing about looks.
 
