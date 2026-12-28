@@ -2,6 +2,7 @@
 // steps and draws the game through `window.orc`.
 import { Game, STEPS } from './game.js';
 import { Host } from './host.js';
+import { PAD_NAMES, pollPad } from './pad.js';
 import { LEVELS, Player } from './play.js';
 import { Sounds, decoded } from './sound.js';
 import { Words } from './words.js';
@@ -149,7 +150,8 @@ const PATIENCE = 20000;      // milliseconds in which nothing at all arrives; th
 /** For whoever plays: the game's steps follow the clock here, and only here. */
 function live({ game, host, module, words }, cover) {
   const keys = new Set(), taps = new Set(), { actions, mouse } = game.about;
-  const known = new Set(actions.flatMap((a) => a.keys));
+  const known = new Set([...actions.flatMap((a) => a.keys), ...PAD_NAMES]);
+  let padWas = new Set();
   const look = [0, 0], point = [0, 0];
   let wheel = 0;
   const down = (code) => { keys.add(code); taps.add(code); }, up = (code) => keys.delete(code), none = () => { keys.clear(); taps.clear(); };
@@ -238,11 +240,17 @@ function live({ game, host, module, words }, cover) {
       owed = Math.min(owed + (last === null ? 0 : (now - last) / 1000 * STEPS), 6);
       const between = last === null ? 0 : now - last;
       last = now;
+      // Once a picture, before the steps: a press shorter than a step still counts, as a key tap does.
+      const pad = pollPad();
+      const padCodes = pad?.codes ?? new Set();
+      for (const code of padCodes) if (!padWas.has(code)) taps.add(code);
+      padWas = padCodes;
       while (owed >= 1) {
         let held = 0;
-        actions.forEach((a, k) => { if (a.keys.some((c) => keys.has(c) || taps.has(c))) held |= 1 << k; });
-        const bound = mouse === 'look' ? { look: [...look], point: [0, 0] } : { look: [0, 0], point: mouse === 'point' ? [...point] : [0, 0] };
-        game.step({ held, ...bound, wheel });
+        actions.forEach((a, k) => { if (a.keys.some((c) => keys.has(c) || taps.has(c) || padCodes.has(c))) held |= 1 << k; });
+        const turned = mouse === 'look' ? [look[0] + (pad?.look[0] ?? 0), look[1] + (pad?.look[1] ?? 0)] : [0, 0];
+        const bound = mouse === 'look' ? { look: turned, point: [0, 0] } : { look: [0, 0], point: mouse === 'point' ? [...point] : [0, 0] };
+        game.step({ held, ...bound, wheel, stick: pad?.sticks ?? [0, 0, 0, 0] });
         sound?.hear(game.heard, game.steps, () => game.camera());
         taps.clear();
         look.fill(0);

@@ -6,7 +6,8 @@
 //     level medium                                 low, medium (without it) or high
 //     hold thrust+left 60                          these actions for 60 steps; 1.5s is the same as 90
 //     hold thrust 60 look 90 0                     and the mouse turns 90 degrees right in that time, 0 up
-//     wait 2s                                      nothing held; also with look, point and wheel
+//     wait 2s                                      nothing held; also with look, point, wheel and stick
+//     hold left 30 stick -1 0 0 0                  the left stick fully left, the right stick centred
 //     tap restart                                  held for one step, then let go for one
 //     until state = won within 60s hold thrust     plays on until it is true; a fail when it never is
 //     expect score >= 3                            is it true now?
@@ -30,9 +31,9 @@ export function readPlay(text) {
   text.split(/\r?\n/).forEach((raw, k) => {
     const line = k + 1, said = raw.replace(/(^|\s)#.*$/, '').trim();
     if (!said) return;
-    const w = said.split(/\s+/), order = { line, said, kind: w[0], held: [], look: [0, 0], point: null, wheel: 0, steps: 0 };
+    const w = said.split(/\s+/), order = { line, said, kind: w[0], held: [], look: [0, 0], point: null, wheel: 0, stick: [0, 0, 0, 0], steps: 0 };
     const no = (what, fix) => { play.wrong.push({ line, what, fix }); };
-    // `hold`, `look`, `point` and `wheel` may follow in any order.
+    // `hold`, `look`, `point`, `wheel` and `stick` may follow in any order.
     const rest = (from) => {
       const had = new Set(w[0] === 'hold' ? ['hold'] : []);
       for (let p = from; p < w.length;) {
@@ -42,6 +43,12 @@ export function readPlay(text) {
         if (w[p] === 'hold' && w[p + 1]) { order.held = w[p + 1].split('+'); p += 2; }
         else if ((w[p] === 'look' || w[p] === 'point') && a !== null && b !== null) { order[w[p]] = [a, b]; p += 3; }
         else if (w[p] === 'wheel' && a !== null) { order.wheel = a; p += 2; }
+        else if (w[p] === 'stick') {
+          const four = [number(w[p + 1]), number(w[p + 2]), number(w[p + 3]), number(w[p + 4])];
+          if (four.some((n) => n === null || n < -1 || n > 1)) return 'a stick is four numbers from -1 to 1';
+          order.stick = four;
+          p += 5;
+        }
         else return `can't read "${w.slice(p).join(' ')}"`;
       }
       return null;
@@ -70,7 +77,7 @@ export function readPlay(text) {
         order.steps = steps(w[at]);
         if (!order.steps) return no(`"${said}" has no time`, time);
         const bad = rest(at + 1);
-        if (bad) return no(bad, 'After the time there may be, each once: look RIGHT UP (degrees), point X Y (-1 to 1), wheel NOTCHES. Several actions at once: hold left+jump 30');
+        if (bad) return no(bad, 'After the time there may be, each once: look RIGHT UP (degrees), point X Y (-1 to 1), wheel NOTCHES, stick LX LY RX RY (-1 to 1). Several actions at once: hold left+jump 30');
         break;
       }
       case 'tap':
@@ -84,7 +91,7 @@ export function readPlay(text) {
         order.steps = w[4] === 'within' ? steps(w[5]) : null;
         if (!order.steps) return no('it does not say how long to try', `Write: until ${w.slice(1, 4).join(' ')} within 30s. ${time}`);
         const more = rest(6);
-        if (more) return no(more, 'After the time there may be, each once: hold ACTIONS, look RIGHT UP, point X Y, wheel NOTCHES.');
+        if (more) return no(more, 'After the time there may be, each once: hold ACTIONS, look RIGHT UP, point X Y, wheel NOTCHES, stick LX LY RX RY.');
         break;
       }
       case 'expect': {
@@ -143,6 +150,7 @@ export class Player {
         look: [o.look[0] * rad / o.steps, o.look[1] * rad / o.steps],
         point: this.point,
         wheel: first ? o.wheel : 0,
+        stick: o.stick,
       };
     }
     return null;
@@ -166,10 +174,11 @@ export function writePlay(game, inputs, { seed, level, title, last }) {
     if (!run) return;
     const names = game.about.actions.filter((_, k) => run.held & (1 << k)).map((a) => a.name).join('+');
     const look = run.look.some((x) => x) ? ` look ${run.look.map((x) => short(x / rad * run.n)).join(' ')}` : '';
-    lines.push(`${names ? `hold ${names}` : 'wait'} ${run.n}${look}${run.point.some((x) => x) || run.moved ? ` point ${run.point.map(short).join(' ')}` : ''}${run.wheel ? ` wheel ${short(run.wheel)}` : ''}`);
+    const stick = (run.stick ?? [0, 0, 0, 0]).some((x) => x) ? ` stick ${(run.stick ?? [0, 0, 0, 0]).map(short).join(' ')}` : '';
+    lines.push(`${names ? `hold ${names}` : 'wait'} ${run.n}${look}${run.point.some((x) => x) || run.moved ? ` point ${run.point.map(short).join(' ')}` : ''}${run.wheel ? ` wheel ${short(run.wheel)}` : ''}${stick}`);
   };
   for (const i of inputs) {
-    const same = run && !i.wheel && run.held === i.held && ['look', 'point'].every((k) => run[k][0] === i[k][0] && run[k][1] === i[k][1]);
+    const same = run && !i.wheel && run.held === i.held && ['look', 'point'].every((k) => run[k][0] === i[k][0] && run[k][1] === i[k][1]) && (run.stick ?? [0, 0, 0, 0]).every((x, k) => x === (i.stick ?? [0, 0, 0, 0])[k]);
     if (same) { run.n += 1; continue; }
     close();
     run = { ...i, n: 1, moved: run ? run.point[0] !== i.point[0] || run.point[1] !== i.point[1] : false };

@@ -10,6 +10,10 @@ pub fn orc_about(mut out: [u8]) -> u32 { plain.about<Play>(mut out) }
 pub fn orc_new(seed: u64, level: u32) -> u64 { plain.new_game<Play>(seed, level) }
 @export("orc_free")
 pub fn orc_free(h: u64) { plain.free<Play>(h) }
+@export("orc_sticks")
+pub fn orc_sticks(h: u64, left_x: f32, left_y: f32, right_x: f32, right_y: f32) {
+    plain.sticks<Play>(h, left_x, left_y, right_x, right_y)
+}
 @export("orc_step")
 pub fn orc_step(h: u64, held: u32, look_x: f32, look_y: f32, point_x: f32, point_y: f32, wheel: f32) {
     plain.step<Play>(h, kit.Moves { held, look_x, look_y, point_x, point_y, wheel })

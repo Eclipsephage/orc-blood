@@ -9,6 +9,7 @@ Your own changes belong in this file. Leave `CHANGELOG.md` for what upstream rel
 ## Changes in this fork
 
 - Agent notes in `AGENTS.md` and `skills/orc-blood/SKILL.md` now cover the 0.1.1 looks guide, the build cache, and updating a game from this fork. `tools/sync-upstream.mjs` merges `upstream/main` and does not push.
+- Standard gamepad: the page maps the first pad onto the actions a game already has, and a game that exports `orc_sticks` also gets analog stick values on `kit.Moves`. Contract version stays 1. A game keeps its own `engine/` until `orc upgrade`.
 
 ## Make a change
 

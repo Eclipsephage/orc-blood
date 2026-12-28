@@ -26,6 +26,16 @@ test('a play: hold, tap, look, until and expect', () => {
   assert.ok(Math.abs(g.turned - Math.PI / 2) < 1e-9);
   assert.deepEqual(g.log.map((i) => i.held), [1, 1, 1, 3, 0, 1]);
   assert.deepEqual(p.judged.map((j) => j.ok), [true, true, true, true]);
+  assert.deepEqual(g.log[0].stick, [0, 0, 0, 0], 'a play without a stick still steps');
+});
+test('a play: stick values reach the step, and a written play keeps them', () => {
+  const { g } = run('wait 2 stick -1 0 0.5 0\n');
+  assert.deepEqual(g.log.map((i) => i.stick), [[-1, 0, 0.5, 0], [-1, 0, 0.5, 0]]);
+  assert.ok(readPlay('wait 2 stick -1 0 2 0\n').wrong[0].what.includes('stick'));
+  const inputs = [{ held: 0, look: [0, 0], point: [0, 0], wheel: 0, stick: [0.5, 0, 0, -1] }, { held: 0, look: [0, 0], point: [0, 0], wheel: 0, stick: [0.5, 0, 0, -1] }];
+  const text = writePlay(new Fake(), inputs, { seed: 1n, level: 1, title: 'stick', last: [] });
+  assert.match(text, /wait 2 stick 0\.5 0 0 -1\n/);
+  assert.deepEqual(run(text).g.log.map((i) => i.stick), inputs.map((i) => i.stick));
 });
 
 test('a play: an until that never comes true fails and ends it', () => {

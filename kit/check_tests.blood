@@ -78,7 +78,7 @@ test "the game gets no input that isn't a number, and it is told of once, with i
         r.step(Moves { look_x: 0.25 })
         let yaw = r.game.eye.yaw
         assert r.problem().is_empty()
-        r.step(Moves { held: 5, look_x: bad, look_y: bad, point_x: bad, point_y: bad, wheel: bad })
+        r.step(Moves { held: 5, look_x: bad, look_y: bad, point_x: bad, point_y: bad, wheel: bad, stick_x: bad, stick_y: bad, look_stick_x: bad, look_stick_y: bad })
         assert r.game.got == Moves { held: 5 } && r.game.eye.yaw == yaw
         assert r.problem().contains("`look_x`") && r.problem().contains("(step 1)")
         assert whole_picture(r.picture(1.0))

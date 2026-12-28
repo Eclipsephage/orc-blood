@@ -42,7 +42,8 @@ Blood drops the `@export`s of a fetched package, so they stand in a small entry 
 ```
 
 - Up to 24 actions. Bit `i` of `held` is on while action `i` is held. A tap shorter than a step is held for one step. What is newly pressed the game finds out itself, from the step before.
-- `keys` are the browser's `KeyboardEvent.code`, or `Mouse0`, `Mouse1`, `Mouse2` for the mouse's buttons. The page uses the keys, written plays use the names.
+- `keys` are the browser's `KeyboardEvent.code`, `Mouse0`, `Mouse1`, `Mouse2` for the mouse's buttons, or `Pad0` to `Pad11` for a standard pad's buttons in that order: south, east, west, north, left shoulder, right shoulder, left trigger, right trigger, back, start, left stick press, right stick press. The page uses the keys, written plays use the names.
+- The page reads the first standard gamepad once a picture. Left stick and D-pad past a dead zone of 0.25 count as `KeyA`/`ArrowLeft`, `KeyD`/`ArrowRight`, `KeyW`/`ArrowUp` and `KeyS`/`ArrowDown`. South also counts as `Space`, west as `Mouse0`, north as `Mouse2`, and start as `Enter` and `Escape`, so a game that already binds those needs no pad names of its own. Keyboard and mouse keep working at the same time. A stick inside the dead zone reads as 0. When `mouse` is `look`, the right stick adds to the turn of that step.
 - `mouse`: `none`; `look`, then the page takes the mouse and `look_x`, `look_y` are the radians it turned in this step, right and up; `point`, then `point_x`, `point_y` are where it is, -1 to 1, right and up.
 - `wheel` is in notches, up is positive.
 - Starting again is an action of the game, so that a written play can test it.
@@ -83,6 +84,7 @@ The tools look whether they are there.
 | `orc_sounds(out: [u8]) -> u32` | The sounds there are, see below. Needs no running game |
 | `orc_sound(i: u32, out: [f32]) -> u32` | The samples of the `i`-th one, a minute at most. Needs no running game: the page calls it in a worker of its own |
 | `orc_heard(h, out: [u8]) -> u32` | What the last step asked to be heard. It stays until the next step, and reading it changes nothing |
+| `orc_sticks(h, left_x: f32, left_y: f32, right_x: f32, right_y: f32)` | The sticks of the step that follows, each from -1 to 1, right and down. The host calls it just before `orc_step` when the game has it. A game without it still gets the digital mapping above. Contract version stays 1 |
 
 A game has all three for sound or none of them. One without is silent.
 

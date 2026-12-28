@@ -10,6 +10,8 @@ struct Stage<G> {
     files: Vec<str>
     /// Its figures: one, or none for a game that names none.
     cast: Vec<Cast>
+    /// The sticks of the step about to be taken. The page sets them just before that step.
+    sticks: [f32; 4]
 }
 
 fn open<G: kit.Game>(seed: u64, level: u32) -> Stage<G> {
@@ -24,7 +26,7 @@ fn open<G: kit.Game>(seed: u64, level: u32) -> Stage<G> {
     let first = run.picture(1.0)
     painter.wants_pictured(first.pictured)
     if first.pictured { for t in first.things { if look_of(t) == t.stuff.code() { painter.needs(t.stuff) } } }
-    Stage { run, painter, level: l, files: about.models(), cast }
+    Stage { run, painter, level: l, files: about.models(), cast, sticks: [0.0, 0.0, 0.0, 0.0] }
 }
 fn Stage.draw<G: kit.Game>(mut s: Stage<G>, width: u32, height: u32, between: f32) {
     let p = s.run.picture(between)
@@ -112,9 +114,19 @@ priv fn Stage.file<G: kit.Game>(mut s: Stage<G>, i: u64, ok: bool, bytes: [u8]) 
 pub fn about<G: kit.Game>(mut out: [u8]) -> u32 { give(mut out, std.bytes.of_str(G.about().json())) }
 pub fn new_game<G: kit.Game + std.Storable>(seed: u64, level: u32) -> u64 { std.hot.box_new(open<G>(seed, level)) }
 pub fn free<G: kit.Game + std.Storable>(h: u64) { std.hot.box_drop<Stage<G>>(h) }
+pub fn sticks<G: kit.Game + std.Storable>(h: u64, left_x: f32, left_y: f32, right_x: f32, right_y: f32) {
+    let s = std.hot.box_take<Stage<G>>(h)
+    s.sticks = [left_x, left_y, right_x, right_y]
+    std.hot.box_put(h, move s)
+}
 pub fn step<G: kit.Game + std.Storable>(h: u64, now: kit.Moves) {
     let s = std.hot.box_take<Stage<G>>(h)
-    s.run.step(now)
+    let input = now
+    input.stick_x = s.sticks[0]
+    input.stick_y = s.sticks[1]
+    input.look_stick_x = s.sticks[2]
+    input.look_stick_y = s.sticks[3]
+    s.run.step(input)
     std.hot.box_put(h, move s)
 }
 /// How long the last picture took, for the page alone: see `Painter.took`.

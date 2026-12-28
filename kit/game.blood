@@ -99,7 +99,8 @@ pub fn About.odd_sounds(a: About) -> Vec<(str, str)> {
 fn About.own_sounds(a: About) -> Vec<(str, bool)> { [(s.0.clone(), s.1.goes_on()) for s in a.sounds] }
 /// The first action is number 0, the next 1, and so on, up to 24. Give them the same numbers as constants:
 /// `const JUMP: u32 = 0`. A name begins with a small letter, has only small letters, digits, _ and -, and comes once;
-/// the page refuses others. `keys` are the browser's names (`KeyW`, `Space`, `ArrowUp`), or `Mouse0`, `Mouse1`, `Mouse2`.
+/// the page refuses others. `keys` are the browser's names (`KeyW`, `Space`, `ArrowUp`), `Mouse0`, `Mouse1`, `Mouse2`,
+/// or a pad button `Pad0` to `Pad11`. The page also maps a standard pad onto the movement keys, Space, the mouse buttons, Enter and Escape.
 pub fn About.action(move a: About, name: str, keys: [str]) -> About {
     assert a.actions.len() < 24
     a.actions.push((name.clone(), [k.clone() for k in keys]))
@@ -140,7 +141,17 @@ pub struct Moves {
     pub point_y: f32 = 0.0
     /// Notches, up.
     pub wheel: f32 = 0.0
+    /// The left stick, -1 to 1, right and down. 0 when there is no pad, or the stick is inside the dead zone.
+    pub stick_x: f32 = 0.0
+    pub stick_y: f32 = 0.0
+    /// The right stick, the same way.
+    pub look_stick_x: f32 = 0.0
+    pub look_stick_y: f32 = 0.0
 }
+/// The left stick as a pair, for a game that wants more than the digital axis.
+pub fn Moves.stick(m: Moves) -> (f32, f32) { (m.stick_x, m.stick_y) }
+/// The right stick as a pair.
+pub fn Moves.look_stick(m: Moves) -> (f32, f32) { (m.look_stick_x, m.look_stick_y) }
 pub fn holding(actions: [u32]) -> u32 {
     let held: u32 = 0
     for a in actions { if a < 32 { held |= 1 << a } }

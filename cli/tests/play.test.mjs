@@ -42,6 +42,19 @@ test('several at once: each mistake with its line, what it is and what to do', a
   assert.deepEqual(Object.keys(JSON.parse(g.read('plays/kept.json'))), ['plays/win.play'], 'only what passed is kept');
 });
 
+test('a play may name the sticks, and a game without orc_sticks still runs it', async () => {
+  const plain = game(({ write }) => write('plays/stick.play', 'wait 2 stick 0.5 0 0 0\nexpect x = 0\nexpect state = playing\n'));
+  const analog = game(({ swap, write }) => {
+    swap('game/web.blood', '@export("orc_step")', '@export("orc_sticks")\npub fn c_sticks(h: u64, left_x: f32, _left_y: f32, _right_x: f32, _right_y: f32) {\n    let g = std.hot.box_take<Game>(h)\n    g.x = left_x\n    std.hot.box_put(h, move g)\n}\n@export("orc_step")');
+    write('plays/stick.play', 'wait 2 stick 0.5 0 0 0\nexpect x = 0.5\nexpect state = playing\n');
+  });
+  try {
+    assert.equal((await plain.orc('play', 'stick', '--json')).code, 0);
+    const { code, json } = await analog.orc('play', 'stick', '--json');
+    assert.equal(code, 0, JSON.stringify(json.problems));
+  } finally { plain.end(); analog.end(); }
+});
+
 test('a play that expects nothing doesn\'t count: exit code 2', async () => {
   const { code, json } = await g.orc('play', 'quiet', '--json');
   assert.equal(code, 2);

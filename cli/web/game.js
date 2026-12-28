@@ -4,7 +4,7 @@
 export const ABI = 1;
 export const STEPS = 60;      // steps in a second of game time
 export const MUST = ['orc_abi', 'orc_about', 'orc_new', 'orc_step', 'orc_draw', 'orc_commands', 'orc_clear', 'orc_numbers', 'orc_camera', 'orc_problem', 'orc_free'];
-export const MAY = ['orc_auto', 'orc_free_camera', 'orc_took', 'orc_words', 'orc_want', 'orc_file', 'orc_job', 'orc_run_job', 'orc_job_done', 'orc_sounds', 'orc_sound', 'orc_heard'];
+export const MAY = ['orc_auto', 'orc_free_camera', 'orc_took', 'orc_words', 'orc_want', 'orc_file', 'orc_job', 'orc_run_job', 'orc_job_done', 'orc_sounds', 'orc_sound', 'orc_heard', 'orc_sticks'];
 const PAIRS = [['orc_want', 'orc_file'], ['orc_job', 'orc_run_job'], ['orc_run_job', 'orc_job_done'], ['orc_job_done', 'orc_job'], ['orc_file', 'orc_want'], ['orc_sounds', 'orc_sound'], ['orc_sound', 'orc_heard'], ['orc_heard', 'orc_sounds']];
 const STATES = ['playing', 'won', 'lost', 'menu'];
 
@@ -143,7 +143,7 @@ export function makeSound(instance, i) {
   }
 }
 
-const NOTHING = { held: 0, look: [0, 0], point: [0, 0], wheel: 0 };
+const NOTHING = { held: 0, look: [0, 0], point: [0, 0], wheel: 0, stick: [0, 0, 0, 0] };
 
 /** A running game. */
 export class Game {
@@ -186,7 +186,8 @@ export class Game {
     }
     return bits;
   }
-  step({ held, look, point, wheel } = NOTHING) {
+  step({ held, look, point, wheel, stick = [0, 0, 0, 0] } = NOTHING) {
+    if (this.i.has('orc_sticks')) this.i.call('orc_sticks', this.h, stick[0], stick[1], stick[2], stick[3]);
     this.i.call('orc_step', this.h, held, look[0], look[1], point[0], point[1], wheel);
     this.steps += 1;
     if (this.i.has('orc_heard')) this.listen();

@@ -125,7 +125,7 @@ priv fn or_none(x: f32) -> f32 { if whole(x) { x } else { 0.0 } }
 /// The same for what the player does: such a number becomes 0.
 priv fn mend_moves(mut m: Moves) -> str {
     let why = ""
-    for (name, x) in [("look_x", m.look_x), ("look_y", m.look_y), ("point_x", m.point_x), ("point_y", m.point_y), ("wheel", m.wheel)] {
+    for (name, x) in [("look_x", m.look_x), ("look_y", m.look_y), ("point_x", m.point_x), ("point_y", m.point_y), ("wheel", m.wheel), ("stick_x", m.stick_x), ("stick_y", m.stick_y), ("look_stick_x", m.look_stick_x), ("look_stick_y", m.look_stick_y)] {
         if !whole(x) { complain(mut why, "The input `$name` is $x. The game got 0 instead.") }
     }
     m.look_x = or_none(m.look_x)
@@ -133,5 +133,9 @@ priv fn mend_moves(mut m: Moves) -> str {
     m.point_x = or_none(m.point_x)
     m.point_y = or_none(m.point_y)
     m.wheel = or_none(m.wheel)
+    m.stick_x = or_none(m.stick_x)
+    m.stick_y = or_none(m.stick_y)
+    m.look_stick_x = or_none(m.look_stick_x)
+    m.look_stick_y = or_none(m.look_stick_y)
     why
 }

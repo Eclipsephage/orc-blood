@@ -19,6 +19,7 @@ orc play --forget FILE...
 What a play can say:
   seed 7                                  hold thrust+left 60             (60 steps are a second; 1s is the same)
   wait 2s                                 hold thrust 60 look 90 0        (degrees right and up, over that time)
+  hold left 30 stick -1 0 0 0             the sticks, left x y then right x y, each from -1 to 1
   tap restart                             until state = won within 60s hold thrust
   expect score >= 3                       # a remark
   expect sound.pass >= 3                  how often a sound was begun so far; --watch sound.pass shows it, too`;
